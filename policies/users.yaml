@@ -1,0 +1,39 @@
+users:
+  # Grupo: Contabilidad
+  - username: "contador1"
+    full_name: "Juan Pérez"
+    email: "juan.perez@empresa.com"
+    groups: ["contabilidad", "finanzas"]
+    mfa_enabled: true
+    password: "contador123"
+    
+  - username: "contador2"
+    full_name: "María García"
+    email: "maria.garcia@empresa.com"
+    groups: ["contabilidad"]
+    mfa_enabled: true
+    password: "contador456"
+    
+  # Grupo: Recursos Humanos
+  - username: "rrhh1"
+    full_name: "Carlos López"
+    email: "carlos.lopez@empresa.com"
+    groups: ["rrhh", "administracion"]
+    mfa_enabled: true
+    password: "rrhh789"
+    
+  # Grupo: Administración
+  - username: "admin1"
+    full_name: "Ana Martínez"
+    email: "ana.martinez@empresa.com"
+    groups: ["administracion", "sistemas"]
+    mfa_enabled: true
+    password: "admin123"
+    
+  # Grupo: Proyectos
+  - username: "proyecto1"
+    full_name: "Luis Rodríguez"
+    email: "luis.rodriguez@empresa.com"
+    groups: ["proyectos", "desarrollo"]
+    mfa_enabled: false
+    password: "proyecto123"

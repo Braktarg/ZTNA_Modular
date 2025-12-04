@@ -1,0 +1,56 @@
+risk_levels:
+  BAJO:
+    score_range: "0-30"
+    mfa_required: false
+    session_ttl: "8h"
+    max_concurrent_sessions: 5
+    audit_level: "BASIC"
+    description: "Riesgo mínimo, acceso amplio permitido"
+    
+  MEDIO:
+    score_range: "31-70"
+    mfa_required: true
+    session_ttl: "4h"
+    max_concurrent_sessions: 3
+    audit_level: "DETAILED"
+    description: "Riesgo moderado, requiere autenticación adicional"
+    
+  ALTO:
+    score_range: "71-100"
+    mfa_required: true
+    session_ttl: "2h"
+    max_concurrent_sessions: 1
+    audit_level: "COMPREHENSIVE"
+    require_approval: true
+    description: "Riesgo alto, acceso restringido y supervisado"
+
+risk_factors:
+  location:
+    weight: 0.25
+    description: "Riesgo basado en ubicación geográfica"
+    
+  device:
+    weight: 0.20
+    description: "Riesgo basado en características del dispositivo"
+    
+  behavior:
+    weight: 0.20
+    description: "Riesgo basado en comportamiento del usuario"
+    
+  user:
+    weight: 0.15
+    description: "Riesgo basado en perfil del usuario"
+    
+  resource:
+    weight: 0.20
+    description: "Riesgo basado en sensibilidad del recurso"
+
+thresholds:
+  low_risk: 30
+  medium_risk: 70
+  high_risk: 100
+  
+  alerts:
+    medium_risk: true
+    high_risk: true
+    critical_risk: true

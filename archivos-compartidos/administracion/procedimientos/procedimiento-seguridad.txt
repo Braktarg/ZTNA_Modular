@@ -1,0 +1,3 @@
+PROCEDIMIENTO DE SEGURIDAD
+Paso 1: Verificar identidad
+Paso 2: Validar permisos

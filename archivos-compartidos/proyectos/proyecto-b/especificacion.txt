@@ -1,0 +1,2 @@
+ESPECIFICACIÓN DEL PROYECTO B
+Objetivo: Sistema de Monitoreo

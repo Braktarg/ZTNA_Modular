@@ -1,0 +1,152 @@
+version: "2.0"
+system:
+  default_action: "DENY"
+  conflict_resolution: "MOST_RESTRICTIVE"
+  validation:
+    strict_mode: true
+    require_mfa: true
+
+POLITICA_CONTABILIDAD:
+  NOMBRE: "POLITICA_CONTABILIDAD"
+  DESCRIPCION: "Acceso a archivos de contabilidad y finanzas"
+  ESTADO: "ACTIVA"
+  PRIORIDAD: 20
+  RECURSOS:
+    - NOMBRE: "archivos_contabilidad"
+      TIPO: "FILE"
+      RUTA: "/archivos-compartidos/contabilidad/**"
+  AUTORIZACION:
+    GRUPOS: ["contabilidad", "finanzas"]
+    ROLES: ["contador", "analista"]
+  PERMISOS:
+    ACCIONES_PERMITIDAS: ["READ", "WRITE"]
+    ACCIONES_PROHIBIDAS: ["DELETE"]
+  HORARIOS:
+    DIAS_LABORABLES: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]
+    HORARIO_INICIO: "08:00"
+    HORARIO_FIN: "18:00"
+  UBICACION:
+    IPS_PERMITIDAS: ["192.168.1.0/24", "10.0.0.0/8", "127.0.0.1"]
+  DISPOSITIVOS:
+    REQUERIR_ENCRIPTACION: true
+    REQUERIR_ANTIVIRUS: true
+  VERIFICACION:
+    METODOS: ["PASSWORD", "MFA"]
+    TTL_SESION: 14400  # 4 horas en segundos
+    MAX_INTENTOS_FALLIDOS: 3
+
+POLITICA_RRHH:
+  NOMBRE: "POLITICA_RRHH"
+  DESCRIPCION: "Acceso a información de personal"
+  ESTADO: "ACTIVA"
+  PRIORIDAD: 30
+  RECURSOS:
+    - NOMBRE: "archivos_rrhh"
+      TIPO: "FILE"
+      RUTA: "/archivos-compartidos/recursos-humanos/**"
+  AUTORIZACION:
+    GRUPOS: ["rrhh", "administracion"]
+    ROLES: ["rrhh", "supervisor"]
+  PERMISOS:
+    ACCIONES_PERMITIDAS: ["READ", "WRITE"]
+    ACCIONES_PROHIBIDAS: ["DELETE"]
+  HORARIOS:
+    DIAS_LABORABLES: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]
+    HORARIO_INICIO: "09:00"
+    HORARIO_FIN: "17:00"
+  UBICACION:
+    IPS_PERMITIDAS: ["192.168.1.0/24", "127.0.0.1"]
+  DISPOSITIVOS:
+    REQUERIR_ENCRIPTACION: true
+    REQUERIR_ANTIVIRUS: true
+  VERIFICACION:
+    METODOS: ["PASSWORD", "MFA", "BIOMETRIC"]
+    TTL_SESION: 7200  # 2 horas en segundos
+    MAX_INTENTOS_FALLIDOS: 2
+
+POLITICA_PROYECTOS:
+  NOMBRE: "POLITICA_PROYECTOS"
+  DESCRIPCION: "Acceso a documentación de proyectos"
+  ESTADO: "ACTIVA"
+  PRIORIDAD: 10
+  RECURSOS:
+    - NOMBRE: "archivos_proyectos"
+      TIPO: "FILE"
+      RUTA: "/archivos-compartidos/proyectos/**"
+  AUTORIZACION:
+    GRUPOS: ["contabilidad", "rrhh", "administracion", "proyectos", "desarrollo"]
+    ROLES: ["desarrollador", "senior"]
+  PERMISOS:
+    ACCIONES_PERMITIDAS: ["READ"]
+    ACCIONES_PROHIBIDAS: ["WRITE", "DELETE"]
+  HORARIOS:
+    DIAS_LABORABLES: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
+    HORARIO_INICIO: "00:00"
+    HORARIO_FIN: "23:59"
+  UBICACION:
+    IPS_PERMITIDAS: ["0.0.0.0/0"]
+  DISPOSITIVOS:
+    REQUERIR_ENCRIPTACION: false
+    REQUERIR_ANTIVIRUS: false
+  VERIFICACION:
+    METODOS: ["PASSWORD"]
+    TTL_SESION: 28800  # 8 horas en segundos
+    MAX_INTENTOS_FALLIDOS: 5
+
+POLITICA_ADMINISTRACION:
+  NOMBRE: "POLITICA_ADMINISTRACION"
+  DESCRIPCION: "Acceso a políticas y procedimientos"
+  ESTADO: "ACTIVA"
+  PRIORIDAD: 40
+  RECURSOS:
+    - NOMBRE: "archivos_administracion"
+      TIPO: "FILE"
+      RUTA: "/archivos-compartidos/administracion/**"
+  AUTORIZACION:
+    GRUPOS: ["administracion", "sistemas"]
+    ROLES: ["admin", "supervisor"]
+  PERMISOS:
+    ACCIONES_PERMITIDAS: ["READ", "WRITE", "DELETE"]
+    ACCIONES_PROHIBIDAS: []
+  HORARIOS:
+    DIAS_LABORABLES: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
+    HORARIO_INICIO: "00:00"
+    HORARIO_FIN: "23:59"
+  UBICACION:
+    IPS_PERMITIDAS: ["192.168.1.0/24", "10.0.0.0/8", "127.0.0.1"]
+  DISPOSITIVOS:
+    REQUERIR_ENCRIPTACION: true
+    REQUERIR_ANTIVIRUS: true
+  VERIFICACION:
+    METODOS: ["PASSWORD", "MFA", "BIOMETRIC", "CERTIFICATE"]
+    TTL_SESION: 3600  # 1 hora en segundos
+    MAX_INTENTOS_FALLIDOS: 1
+
+POLITICA_ACCESO_GENERAL:
+  NOMBRE: "POLITICA_ACCESO_GENERAL"
+  DESCRIPCION: "Acceso básico para pruebas del sistema"
+  ESTADO: "ACTIVA"
+  PRIORIDAD: 5
+  RECURSOS:
+    - NOMBRE: "archivos_generales"
+      TIPO: "FILE"
+      RUTA: "/archivos-compartidos/**"
+  AUTORIZACION:
+    GRUPOS: ["contabilidad", "rrhh", "administracion", "proyectos", "desarrollo"]
+    ROLES: ["usuario"]
+  PERMISOS:
+    ACCIONES_PERMITIDAS: ["READ"]
+    ACCIONES_PROHIBIDAS: ["WRITE", "DELETE"]
+  HORARIOS:
+    DIAS_LABORABLES: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
+    HORARIO_INICIO: "00:00"
+    HORARIO_FIN: "23:59"
+  UBICACION:
+    IPS_PERMITIDAS: ["127.0.0.1", "localhost"]
+  DISPOSITIVOS:
+    REQUERIR_ENCRIPTACION: false
+    REQUERIR_ANTIVIRUS: false
+  VERIFICACION:
+    METODOS: ["PASSWORD"]
+    TTL_SESION: 86400  # 24 horas en segundos
+    MAX_INTENTOS_FALLIDOS: 10

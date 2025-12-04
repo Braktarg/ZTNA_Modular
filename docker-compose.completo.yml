@@ -1,0 +1,234 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # SERVICIOS ZTNA
+  # ============================================
+  
+  # Policy Engine - Motor de políticas
+  policy-engine:
+    build:
+      context: .
+      dockerfile: docker/policy-engine.Dockerfile
+    container_name: ztna-policy-engine
+    ports:
+      - "8001:8001"
+      - "9091:9091"  # Prometheus metrics
+    environment:
+      - POLICY_ENGINE_HOST=0.0.0.0
+      - POLICY_ENGINE_PORT=8001
+    volumes:
+      - ./policies:/app/policies
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # Risk Evaluator - Evaluador de riesgo
+  risk-evaluator:
+    build:
+      context: .
+      dockerfile: docker/risk-evaluator.Dockerfile
+    container_name: ztna-risk-evaluator
+    ports:
+      - "8002:8002"
+      - "9092:9092"  # Prometheus metrics
+    environment:
+      - RISK_EVALUATOR_HOST=0.0.0.0
+      - RISK_EVALUATOR_PORT=8002
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # IdP Connector - Conector de identidad
+  idp-connector:
+    build:
+      context: .
+      dockerfile: docker/idp-connector.Dockerfile
+    container_name: ztna-idp-connector
+    ports:
+      - "8003:8003"
+      - "9093:9093"  # Prometheus metrics
+    environment:
+      - IDP_CONNECTOR_HOST=0.0.0.0
+      - IDP_CONNECTOR_PORT=8003
+      # MEJORA: Configuración SSL/TLS
+      - IDP_CONNECTOR_SSL_ENABLED=${IDP_CONNECTOR_SSL_ENABLED:-false}
+      - IDP_CONNECTOR_SSL_CERT=${IDP_CONNECTOR_SSL_CERT:-}
+      - IDP_CONNECTOR_SSL_KEY=${IDP_CONNECTOR_SSL_KEY:-}
+      - FORCE_HTTPS=${FORCE_HTTPS:-false}
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./ssl:/app/ssl:ro  # MEJORA: Montar certificados SSL
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # Audit Logger - Sistema de auditoría
+  audit-logger:
+    build:
+      context: .
+      dockerfile: docker/audit-logger.Dockerfile
+    container_name: ztna-audit-logger
+    ports:
+      - "8004:8004"
+      - "9094:9094"  # Prometheus metrics
+    environment:
+      - AUDIT_LOGGER_HOST=0.0.0.0
+      - AUDIT_LOGGER_PORT=8004
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # AI Intelligence Hub
+  ai-intelligence-hub:
+    build:
+      context: .
+      dockerfile: docker/ai-intelligence-hub.Dockerfile
+    container_name: ztna-ai-hub
+    ports:
+      - "8005:8005"
+    environment:
+      - AI_HUB_HOST=0.0.0.0
+      - AI_HUB_PORT=8005
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # Edge Gateway - Proxy principal ZTNA
+  edge-gateway:
+    build:
+      context: .
+      dockerfile: docker/edge-gateway.Dockerfile
+    container_name: ztna-edge-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EDGE_GATEWAY_HOST=0.0.0.0
+      - EDGE_GATEWAY_PORT=8080
+      - POLICY_ENGINE_URL=http://policy-engine:8001
+      - RISK_EVALUATOR_URL=http://risk-evaluator:8002
+      - IDP_CONNECTOR_URL=http://idp-connector:8003
+      - AUDIT_LOGGER_URL=http://audit-logger:8004
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    depends_on:
+      - policy-engine
+      - risk-evaluator
+      - idp-connector
+      - audit-logger
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # Device Registry - Registro de dispositivos
+  device-registry:
+    build:
+      context: .
+      dockerfile: docker/device-registry.Dockerfile
+    container_name: ztna-device-registry
+    ports:
+      - "8006:8006"
+    environment:
+      - DEVICE_REGISTRY_HOST=0.0.0.0
+      - DEVICE_REGISTRY_PORT=8006
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # Dashboard - Panel de visualización
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/dashboard.Dockerfile
+    container_name: ztna-dashboard
+    ports:
+      - "8007:8007"
+    environment:
+      - DASHBOARD_HOST=0.0.0.0
+      - DASHBOARD_PORT=8007
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      - policy-engine
+      - risk-evaluator
+      - idp-connector
+      - audit-logger
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # ============================================
+  # MONITOREO
+  # ============================================
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ztna-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+    networks:
+      - ztna-network
+    depends_on:
+      - policy-engine
+      - risk-evaluator
+      - idp-connector
+      - audit-logger
+      - edge-gateway
+    restart: unless-stopped
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ztna-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=http://localhost:3000
+    networks:
+      - ztna-network
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  ztna-network:
+    driver: bridge
+

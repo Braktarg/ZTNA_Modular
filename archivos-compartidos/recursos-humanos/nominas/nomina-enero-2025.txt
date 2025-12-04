@@ -1,0 +1,12 @@
+NÓMINA - ENERO 2025
+Departamento: Recursos Humanos
+
+Empleados:
+1. Juan Pérez - Contador - $3,500.00
+2. María García - Contador - $3,200.00
+3. Carlos López - RRHH - $2,800.00
+4. Ana Martínez - Administradora - $4,000.00
+
+Total Nómina: $13,500.00
+Impuestos: $2,700.00
+Neto: $10,800.00

@@ -1,0 +1,11 @@
+FACTURA #001
+Cliente: Empresa ABC
+Fecha: 25-08-2025
+Monto: $1,500.00
+Estado: PENDIENTE
+
+Detalles:
+- Servicio de consultoría: $1,000.00
+- Materiales: $500.00
+
+Total: $1,500.00

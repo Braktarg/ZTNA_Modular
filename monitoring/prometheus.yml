@@ -1,0 +1,54 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'ztna-modular'
+    environment: 'development'
+
+scrape_configs:
+  # Risk Evaluator (en Docker)
+  - job_name: 'risk-evaluator'
+    static_configs:
+      - targets: ['risk-evaluator:9092']
+        labels:
+          service: 'risk-evaluator'
+          component: 'ztna'
+
+  # Audit Logger (en Docker)
+  - job_name: 'audit-logger'
+    static_configs:
+      - targets: ['audit-logger:9094']
+        labels:
+          service: 'audit-logger'
+          component: 'ztna'
+
+  # IdP Connector (en Docker)
+  - job_name: 'idp-connector'
+    static_configs:
+      - targets: ['idp-connector:9093']
+        labels:
+          service: 'idp-connector'
+          component: 'ztna'
+
+  # Policy Engine (en Docker)
+  - job_name: 'policy-engine'
+    static_configs:
+      - targets: ['policy-engine:9091']
+        labels:
+          service: 'policy-engine'
+          component: 'ztna'
+
+  # Edge Gateway (en Docker)
+  - job_name: 'edge-gateway'
+    static_configs:
+      - targets: ['edge-gateway:8080']
+        labels:
+          service: 'edge-gateway'
+          component: 'ztna'
+    metrics_path: '/metrics'
+
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+

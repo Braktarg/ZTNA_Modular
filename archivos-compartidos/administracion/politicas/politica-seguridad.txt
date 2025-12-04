@@ -1,0 +1,18 @@
+POLÍTICA DE SEGURIDAD DE LA EMPRESA
+Versión: 2.0
+Fecha: 25-08-2025
+
+1. ACCESO A ARCHIVOS
+   - Solo personal autorizado puede acceder a archivos confidenciales
+   - Se requiere autenticación de dos factores para archivos de alto riesgo
+   - Todas las actividades son registradas en el sistema de auditoría
+
+2. CLASIFICACIÓN DE ARCHIVOS
+   - BAJO: Documentos públicos y proyectos
+   - MEDIO: Facturas y balances contables
+   - ALTO: Nóminas, contratos y políticas administrativas
+
+3. PROCEDIMIENTOS DE ACCESO
+   - Solicitud formal al administrador del sistema
+   - Aprobación del supervisor directo
+   - Registro de acceso en el sistema de auditoría

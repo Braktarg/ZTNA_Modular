@@ -1,0 +1,202 @@
+version: '3.8'
+
+services:
+  # Edge Gateway - Proxy principal ZTNA
+  edge-gateway:
+    build:
+      context: .
+      dockerfile: docker/edge-gateway.Dockerfile
+    container_name: ztna-edge-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EDGE_GATEWAY_HOST=0.0.0.0
+      - EDGE_GATEWAY_PORT=8080
+      - POLICY_ENGINE_URL=http://policy-engine:8001
+      - RISK_EVALUATOR_URL=http://risk-evaluator:8002
+      - IDP_CONNECTOR_URL=http://idp-connector:8003
+      - AUDIT_LOGGER_URL=http://audit-logger:8004
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    depends_on:
+      - policy-engine
+      - risk-evaluator
+      - idp-connector
+      - audit-logger
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # Policy Engine - Motor de políticas
+  policy-engine:
+    build:
+      context: .
+      dockerfile: docker/policy-engine.Dockerfile
+    container_name: ztna-policy-engine
+    ports:
+      - "8001:8001"
+    environment:
+      - POLICY_ENGINE_HOST=0.0.0.0
+      - POLICY_ENGINE_PORT=8001
+      - POLICY_FILE=/app/policies/policies.yaml
+      - POLICY_DB_PATH=/app/data/policy_engine.db
+      - POLICY_CACHE_TTL=300
+      - POLICY_UPDATE_INTERVAL=300
+    volumes:
+      - ./policies:/app/policies
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # Risk Evaluator - Evaluador de riesgo
+  risk-evaluator:
+    build:
+      context: .
+      dockerfile: docker/risk-evaluator.Dockerfile
+    container_name: ztna-risk-evaluator
+    ports:
+      - "8002:8002"
+    environment:
+      - RISK_EVALUATOR_HOST=0.0.0.0
+      - RISK_EVALUATOR_PORT=8002
+      - RISK_DB_PATH=/app/data/risk_evaluator.db
+      - RISK_CACHE_TTL=300
+      - RISK_UPDATE_INTERVAL=300
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # IdP Connector - Conector de identidad
+  idp-connector:
+    build:
+      context: .
+      dockerfile: docker/idp-connector.Dockerfile
+    container_name: ztna-idp-connector
+    ports:
+      - "8003:8003"
+    environment:
+      - IDP_CONNECTOR_HOST=0.0.0.0
+      - IDP_CONNECTOR_PORT=8003
+      - IDP_DB_PATH=/app/data/idp_connector.db
+      - IDP_SESSION_TTL=3600
+      - IDP_MAX_LOGIN_ATTEMPTS=5
+      - IDP_LOCKOUT_DURATION=900
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # Audit Logger - Sistema de auditoría
+  audit-logger:
+    build:
+      context: .
+      dockerfile: docker/audit-logger.Dockerfile
+    container_name: ztna-audit-logger
+    ports:
+      - "8004:8004"
+    environment:
+      - AUDIT_LOGGER_HOST=0.0.0.0
+      - AUDIT_LOGGER_PORT=8004
+      - AUDIT_DB_PATH=/app/data/audit_logger.db
+      - AUDIT_RETENTION_DAYS=2555
+      - AUDIT_COMPRESSION_ENABLED=true
+      - AUDIT_BATCH_SIZE=100
+      - AUDIT_FLUSH_INTERVAL=60
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # AI Intelligence Hub - Sistema centralizado de IA
+  ai-intelligence-hub:
+    build:
+      context: .
+      dockerfile: docker/ai-intelligence-hub.Dockerfile
+    container_name: ztna-ai-hub
+    ports:
+      - "8005:8005"
+    environment:
+      - AI_HUB_HOST=0.0.0.0
+      - AI_HUB_PORT=8005
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - AI_HUB_DB_PATH=/app/data/ai_hub.db
+      - AI_MODEL=gpt-4-turbo-preview
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - ztna-network
+    restart: unless-stopped
+
+  # Nginx - Load balancer y proxy reverso (opcional)
+  nginx:
+    image: nginx:alpine
+    container_name: ztna-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./logs/nginx:/var/log/nginx
+    depends_on:
+      - edge-gateway
+    networks:
+      - ztna-network
+    restart: unless-stopped
+    profiles:
+      - production
+
+  # Redis - Caché compartido (opcional)
+  redis:
+    image: redis:alpine
+    container_name: ztna-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - ztna-network
+    restart: unless-stopped
+    profiles:
+      - production
+
+  # PostgreSQL - Base de datos principal (opcional)
+  postgres:
+    image: postgres:15-alpine
+    container_name: ztna-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=ztna
+      - POSTGRES_USER=ztna_user
+      - POSTGRES_PASSWORD=ztna_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+    networks:
+      - ztna-network
+    restart: unless-stopped
+    profiles:
+      - production
+
+volumes:
+  redis-data:
+  postgres-data:
+
+networks:
+  ztna-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

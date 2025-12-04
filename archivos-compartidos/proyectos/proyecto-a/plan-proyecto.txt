@@ -1,0 +1,16 @@
+PLAN DEL PROYECTO A
+Nombre: Sistema de Gestión ZTNA
+Fecha de Inicio: 01-09-2025
+Fecha de Finalización: 31-12-2025
+
+Objetivos:
+- Implementar sistema ZTNA modular
+- Proteger archivos compartidos
+- Implementar políticas de acceso
+
+Fases:
+1. Análisis y Diseño (Septiembre)
+2. Desarrollo (Octubre-Noviembre)
+3. Pruebas y Despliegue (Diciembre)
+
+Presupuesto: $50,000.00
