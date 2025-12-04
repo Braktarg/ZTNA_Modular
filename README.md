@@ -308,25 +308,6 @@ Accede al dashboard de Grafana en `http://localhost:3000`
 
 ---
 
-## 🤝 Contribuir
-
-Las contribuciones son bienvenidas. Por favor:
-
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-5. Abre un Pull Request
-
-### Guías de Contribución
-
-- Sigue las convenciones de código existentes
-- Agrega tests para nuevas funcionalidades
-- Actualiza la documentación según sea necesario
-- Asegúrate de que todos los tests pasen
-
----
-
 ## 📝 Licencia
 
 Este proyecto está licenciado bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para más detalles.
@@ -343,39 +324,10 @@ Este proyecto está licenciado bajo la Licencia MIT - ver el archivo [LICENSE](L
 
 ---
 
-## 🙏 Agradecimientos
-
-- Comunidad de seguridad Zero Trust
-- Contribuidores de proyectos open source utilizados
-- Estándares NIST Zero Trust Framework
-
----
-
-## 📞 Soporte
-
-Para soporte, por favor:
-- Abre un [Issue](https://github.com/tu-usuario/ztna-modular/issues) en GitHub
-- Consulta la [documentación](INSTALL.md)
-- Revisa las [preguntas frecuentes](FAQ.md)
-
----
-
-## 🗺️ Roadmap
-
-### Próximas Características
-- [ ] Integración con proveedores IdP externos (Azure AD, Okta)
-- [ ] SDKs para múltiples lenguajes
-- [ ] Interfaz web mejorada
-- [ ] Soporte para más protocolos (SAML, LDAP)
-- [ ] Certificaciones de seguridad (SOC 2, ISO 27001)
-
----
-
 ## ⭐ Estado del Proyecto
 
 **Versión:** 2.0.0  
 **Estado:** ✅ **Producción Ready**  
-**Puntuación ZTNA SaaS:** 100/100
 
 ---
 
